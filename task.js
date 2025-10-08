@@ -1,140 +1,44 @@
-const canvas = document.querySelector('canvas')
-const c = canvas.getContext('2d')
-canvas.width = window.innerWidth
-canvas.height =innerheight
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
 
-const gravity=0.5
-class Player {
-    constructor(){
-        this.position = {
-            x:100,
-            y: 100
-        }
-        this.velocuty = {
-            x:0,
-            y:1
-        }
-        this.width = 100
-        this.height= 100
-    }
-
-    draw(){
-        c.fillStyle = 'red'
-        c.fillRect(this.position.x,this.position.y,this.width,this.height)
-    }
-
-    update(){
-        this.draw()
-        this.position.y  +=this.velocity.y
-         
-        if(this.position.y+this.height+this.velocity.y<=canvas.height)
-            this.velocity.y+= this.gravity
-        else this.velocity.y=0
-    }
+let gameOver = false;
+let gameWon = false;
+let cameraOffset = 0;
+const winDistance = 400;
 
 
-    }
-    class Platform{
-        constructor({x,y}){
-            this.position={
-                x,
-                y:y
-            }
-            this.width=200
-            this.height=20
-
-        }
-        draw(){
-            c.fillStyle='blue'
-            c.fillRect(this.position.x,this.position.y,this.width,this.height)
-        }
-    }
-
-  
-  const player = new Player()
-  const platforms=[new Platform({x:200,y:400}),new Platform({x:300,y:500})]
-
-  const keys = {
-    right:{
-        pressed:false
-    },
-    left:{
-        pressed:false
-    }
-  }
-
-  let scrollOffSet = 0
+const ball = {
+    x: 50,
+  y: 300,
+  radius: 15,
+  speed: 5,
+  jumpPower: 12,
+  velocityY: 0,
+  isJumping: false,
+  color: '#E52521'
+};
 
 
-  function animate(){
-    requestAnimationFrame(animate)
-    c.clearReact(0,0,canvas.width,canvas.height)
-  
-  player.update()
-  platforms.forEach(platform=>{
-    platform.draw()
-  })
-
-  if(keys.right.pressed && player.position.x<400){
-    player.velocity.x=5
-}
-  else if(keys.left.pressed && player.position.x>100){
-    player.velocity.x=-5
-    }else {player.velocity.x=0
-  }
-
-  if(keys.right.pressed){
-    scrollOffSet +=5
-    platforms.forEach((platform)=>{
-        platform.position.x-=5
-    })
-  }else if (keys.left.pressed){
-    scrollOffSet -=5
-     platforms.forEach((platform)=>{
-        platform.position.x+=5
-
-  })
-}
-
-}
-console.log(scrollOffSet)
-
-platforms.forEach((platform)=>{
-    if(player.position.y+player.height<=platform.position.y && 
-        player.position.y +player.height+player.velocity.y >= platform.position.y &&
-        player.position.x +player.width>=platform.position.x &&
-        player.position.x <= platform.position.x + platform.width
-
-      ){
-        player.velocity.y=0
-      }
-})
-
-   if(scrollOffSet>2000){
-    console.log('you win')
-   }
+const platforms = [
+  { x: 0, y: 350, width: 200, height: 50 },
+  { x: 300, y: 350, width: 150, height: 50 },
+  { x: 550, y: 350, width: 200, height: 50 },
+  { x: 850, y: 350, width: 150, height: 50 },
+  { x: 1100, y: 350, width: 200, height: 50 },
+  { x: 500, y: 250, width: 100, height: 20 },
+  { x: 750, y: 200, width: 100, height: 20 },
+  { x: 1000, y: 280, width: 120, height: 20 },
+  { x: 1200, y: 220, width: 100, height: 20 },
+  { x: 650, y: 150, width: 80, height: 20 },
+  { x: 900, y: 180, width: 80, height: 20 }
+];
 
 
+const deathPits = [
+  { x: 200, y: 350, width: 100, height: 50 },
+  { x: 450, y: 350, width: 100, height: 50 },
+  { x: 750, y: 350, width: 100, height: 50 },
+  { x: 1000, y: 350, width: 100, height: 50 }
+];
 
-animate()
-window.addEventListener('keydown',({keyCode})=>{
-    console.log('keyCode')
-        switch(keyCode){
-            case 65:
-              console.log('left')
-              keys.left.pressed=true
-              break
-            case 83:
-               console.log('down')
-               break
-            case 68:
-               console.log('right')
-               keys.left.pressed=true
-               break
-            case 87:
-               console.log('up')
-               player.velocity-=20
-               break
-            
-        }
-    })
+
